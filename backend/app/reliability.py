@@ -9,13 +9,20 @@ def retry_call(
     attempts: int = 3,
     initial_delay: float = 1.0,
     max_delay: float = 8.0,
+    should_retry: Callable[[Exception], bool] | None = None,
 ):
-    """Retry provider calls with bounded exponential backoff."""
+    """Retry provider calls with bounded exponential backoff.
+
+    ``should_retry`` lets callers skip retries for errors that will not
+    recover in time, such as exhausted quotas or invalid requests.
+    """
     for attempt in range(attempts):
         try:
             return operation()
         except Exception as error:
             if attempt == attempts - 1:
+                raise
+            if should_retry is not None and not should_retry(error):
                 raise
 
             delay = min(initial_delay * (2 ** attempt), max_delay)

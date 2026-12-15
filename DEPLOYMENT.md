@@ -26,6 +26,7 @@ Configure these server-side variables:
 - `JWT_SECRET`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
+- `GEMINI_FALLBACK_MODELS` (optional, comma-separated; used when the primary model's quota is exhausted)
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`
 - `QDRANT_URL` and `QDRANT_API_KEY` when using hosted Qdrant

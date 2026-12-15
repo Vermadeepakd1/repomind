@@ -63,6 +63,7 @@ Copy `backend/.env.example` to `backend/.env` and fill in:
 | `DATABASE_URL` | PostgreSQL connection string. Tables are created/migrated automatically on startup. |
 | `JWT_SECRET` | Secret used to sign login tokens. Use a long random value. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini credentials and model used to answer questions. |
+| `GEMINI_FALLBACK_MODELS` | Optional comma-separated models tried in order when the primary model is out of quota or unavailable. Defaults to `gemini-3.5-flash-lite,gemini-flash-lite-latest`. |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Workers AI credentials used for embeddings. |
 | `QDRANT_URL`, `QDRANT_API_KEY` | Hosted Qdrant. If either is empty, vectors are stored locally in `backend/qdrant_data/`. |
 | `FRONTEND_URL` | Extra allowed CORS origin (the deployed frontend). |

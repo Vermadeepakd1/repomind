@@ -20,7 +20,7 @@ from app.index_jobs import (
     update_job,
 )
 from app.indexer import index_repository
-from app.llm import ask_gemini
+from app.llm import LLMQuotaExceededError, ask_gemini
 from app.rate_limit import check_rate_limit
 from app.repository import get_repository_id
 from app.repository_store import (
@@ -412,6 +412,12 @@ def ask_repository(request: AskRequest, current_user=Depends(get_current_user)):
         }
     except HTTPException:
         raise
+    except LLMQuotaExceededError:
+        logger.exception("Ask failed for repository %s: AI quota exhausted", repository_id)
+        raise HTTPException(
+            status_code=503,
+            detail="The AI service has reached its usage limit. Please try again later.",
+        )
     except Exception:
         logger.exception("Ask failed for repository %s", repository_id)
         raise HTTPException(

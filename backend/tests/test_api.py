@@ -202,6 +202,18 @@ class AskTests(ApiTestCase):
         self.assertEqual(response.status_code, 500)
         self.assertNotIn("internal-host", response.text)
 
+    def test_exhausted_ai_quota_returns_503(self):
+        repository = {"repository_id": "r", "index_version": None}
+        with patch("app.main.get_repository", return_value=repository), patch(
+            "app.main.embed_text", return_value=[0.1]
+        ), patch("app.main.search_vectors", return_value=[_search_result()]), patch(
+            "app.main.ask_gemini", side_effect=main.LLMQuotaExceededError("quota")
+        ):
+            with self.assertLogs("repomind.api", level="ERROR"):
+                response = self.client.post("/ask", json={"repo_url": REPO_URL, "question": "How?"})
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("usage limit", response.json()["detail"])
+
 
 class IndexJobTests(unittest.TestCase):
     """``_run_index_job`` must never destroy a working index on failure."""
